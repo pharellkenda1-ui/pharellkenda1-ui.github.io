@@ -2,36 +2,29 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.remove("no-js");
 
-// Loops play only while they are on screen.
-const loops = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !calm && !e.target.closest(".theatre.playing")) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .15 });
+// Loops play only while they are properly on screen.
+const loops = new IntersectionObserver((es) => es.forEach((e) => { if (e.intersectionRatio >= (e.target.closest(".slide") ? .35 : .15) && !calm && !e.target.closest(".theatre.playing")) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: [.15, .35] });
 $$("video[data-loop]").forEach((v) => loops.observe(v));
 
 // Only one video with sound at a time.
 document.addEventListener("play", (e) => { if (!e.target.muted) $$("video").forEach((v) => { if (v !== e.target && !v.muted) v.pause(); }); }, true);
 
-// ---------- Home: slideshow ----------
+// ---------- Home: slides ----------
+// The page scrolls like any other page. Only a click on a link to a slide moves it.
 const slides = $$(".slide");
 if (slides.length) {
-  const bars = $$(".bar a"), deck = $(".deck"); let now = -1, queued = false, aim = 0, keyed = -1e9;
+  const bars = $$(".bar a"), deck = $(".deck"), fills = []; let tops = [], vh = 1, end = 0, now = -1, queued = false;
   const draw = () => {
-    queued = false; const y = scrollY; let best = 0;
-    slides.forEach((s, i) => { const p = (s.offsetTop - y) / innerHeight; if (Math.abs(p) <= 1.05) s.style.setProperty("--p", (calm ? 0 : Math.max(-1, Math.min(1, p))).toFixed(4)); if (y >= s.offsetTop - innerHeight * .5) best = i; if (p < .45 && p > -1) s.classList.add("on"); });
-    if (best !== now) { now = best; deck.dataset.slide = now; bars.forEach((b, i) => { b.style.setProperty("--fill", i <= now ? 1 : 0); if (i === now) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
+    queued = false; const y = scrollY, last = y >= end - 2; let best = 0;
+    tops.forEach((t, i) => { if (y >= t - vh * .5) best = i; const f = !i || last ? 1 : Math.round(Math.max(0, Math.min(1, (y - tops[i - 1]) / (t - tops[i - 1]))) * 200) / 200; if (f !== fills[i]) bars[i].style.setProperty("--fill", fills[i] = f); });
+    if (last) best = tops.length - 1; deck.classList.toggle("intro", y < vh * .55);
+    if (best !== now) { now = best; bars.forEach((b, i) => { if (i === now) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
   };
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true }); addEventListener("resize", draw); draw();
-  const go = (i) => { i = Math.max(0, Math.min(slides.length - 1, i)); scrollTo({ top: slides[i].offsetTop, behavior: calm ? "auto" : "smooth" }); };
-  $$('a[href^="#slide-"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(+a.hash.slice(7)); }));
-  document.addEventListener("click", (e) => { const a = e.target.closest('#hint a[href^="#slide-"]'); if (a) { e.preventDefault(); go(+a.hash.slice(7)); } });
-  addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest("button, input, a") && (e.key === " " || e.key === "Enter"))) return;
-    const fwd = ["ArrowDown", "ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey), back = ["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
-    if (!fwd && !back) return; e.preventDefault();
-    if (performance.now() - keyed > 900) aim = now; keyed = performance.now(); const s = slides[aim], top = s.offsetTop, end = top + s.offsetHeight - innerHeight;
-    if (fwd && aim === now && end - scrollY > 12) return scrollTo({ top: Math.min(end, scrollY + innerHeight * .8), behavior: calm ? "auto" : "smooth" });   // slide taller than the window: read on first
-    if (back && aim === now && scrollY - top > 12) return scrollTo({ top: Math.max(top, scrollY - innerHeight * .8), behavior: calm ? "auto" : "smooth" });
-    if (fwd && aim === slides.length - 1) return;
-    aim = Math.max(0, Math.min(slides.length - 1, aim + (fwd ? 1 : -1))); go(aim);
-  });
+  const measure = () => { vh = innerHeight; tops = slides.map((s) => s.offsetTop); end = document.documentElement.scrollHeight - vh; draw(); };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true }); addEventListener("resize", measure); measure();
+  const sizes = new ResizeObserver(measure); slides.forEach((s) => sizes.observe(s));                        // text or pictures arriving can change a slide's height
+  const enter = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); enter.unobserve(e.target); } }), { rootMargin: "0px 0px -35% 0px" }); slides.forEach((s) => enter.observe(s));
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#slide-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: slides[+a.hash.slice(7)].offsetTop, behavior: calm ? "auto" : "smooth" }); });
 }
 
 // ---------- Home: pump control ----------
@@ -63,8 +56,9 @@ const main = $("#main-video");
 if (main) {
   const box = main.closest(".theatre"), ch = $$("[data-seek]"), at = ch.map((c) => +c.dataset.seek);
   const start = (t) => { if (t != null) main.currentTime = t; box.classList.add("playing"); main.play().catch(() => {}); };
-  $(".cover").addEventListener("click", () => { start(); main.focus(); });
-  ch.forEach((c, i) => c.addEventListener("click", () => { start(at[i]); if (main.getBoundingClientRect().top < 0) main.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }));
+  const show = () => { const r = main.getBoundingClientRect(); if (r.top < -1 || r.bottom > innerHeight + 1) main.scrollIntoView({ block: r.height > innerHeight ? "start" : "nearest", behavior: calm ? "auto" : "smooth" }); };   // only if part of it is off screen
+  $(".cover").addEventListener("click", () => { start(); main.focus({ preventScroll: true }); show(); });
+  ch.forEach((c, i) => c.addEventListener("click", () => { start(at[i]); show(); }));
   const mark = () => { const t = main.currentTime, end = main.duration || 1e9; ch.forEach((c, i) => { const a = at[i], b = at[i + 1] ?? end; c.style.setProperty("--fill", Math.max(0, Math.min(1, (t - a) / (b - a)))); if (t >= a && t < b && box.classList.contains("playing")) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); };
   let raf; const run = () => { mark(); raf = requestAnimationFrame(run); };
   const hero = $(".hero video", box); main.addEventListener("play", () => { hero && hero.pause(); box.classList.add("playing"); cancelAnimationFrame(raf); run(); }); main.addEventListener("pause", () => cancelAnimationFrame(raf)); main.addEventListener("seeked", mark);

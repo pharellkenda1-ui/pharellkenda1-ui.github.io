@@ -8,7 +8,7 @@
   let W, H, D, mask, seen, fresh = [], spin = 0, last = 0, running = false, touched = -1e9, started = 0;
   const bot = { x: 0, y: 0, a: 0, tx: 0, ty: 0, feet: [] }, toy = { x: 0, y: 0, lit: 0, found: 0 };
   const HIPS = [[15, -12], [0, -15], [-15, -12], [15, 12], [0, 15], [-15, 12]], REST = [[31, -31], [0, -42], [-31, -31], [31, 31], [0, 42], [-31, 31]];
-  let route = [], box, letters, fillc, fg, fillAt = 0, hold = 0, last2 = null, under = 0, born = 0, said = "", ask = "";
+  let route = [], box, letters, fillc, fg, fillAt = 0, shot = -1, tick = 0, hold = 0, last2 = null, under = 0, born = 0, said = "", ask = "";
   const film = document.createElement("video"); film.muted = film.loop = film.playsInline = true; film.preload = "auto"; if (!calm) film.src = "media/hero-hexapod.mp4";
   const small = () => W < 800 || H < 460, room = () => { const q = cv.parentElement.querySelectorAll(".in > *"); return Math.min(...[...q].map((x) => x.getBoundingClientRect().top)) - cv.getBoundingClientRect().top; };
 
@@ -31,7 +31,7 @@
     letters = document.createElement("canvas"); fillc = document.createElement("canvas"); fg = fillc.getContext("2d");
     const bw = Math.ceil((box.x1 - box.x0 + 30) * D), bh = Math.ceil((box.y1 - box.y0 + size * .3) * D); for (const q of [letters, fillc]) { q.width = bw; q.height = bh; }
     const l = letters.getContext("2d"); l.setTransform(D, 0, 0, D, -(box.x0 - 10) * D, -box.y0 * D); l.font = c.font; try { l.letterSpacing = c.letterSpacing; } catch (e) {} l.fillStyle = "#fff"; lines.forEach((t, i) => l.fillText(t, pad - size * .05, top + i * lh));
-    fillAt = fillAt ? 1 : 0; lg.setTransform(D, 0, 0, D, 0, 0); lg.fillStyle = "#fff"; fresh = [];
+    fillAt = fillAt ? 1 : 0; shot = -1; lg.setTransform(D, 0, 0, D, 0, 0); lg.fillStyle = "#fff"; fresh = [];
     if (calm) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (mask[y * W + x] && !(mask[y * W + x - 1] && mask[y * W + x + 1] && mask[(y - 1) * W + x] && mask[(y + 1) * W + x])) lg.fillRect(x, y, 1.4, 1.4); }
     under = Math.min(box.y1 + (small() ? 36 : 52), room() - (small() ? 40 : 56)); const mid = (box.y0 + box.y1) / 2;
     route = [[box.x1 * .55, under], [box.x1 - 40, under], [box.x1 - 10, mid], [box.x1 * .5, mid], [box.x0 + 30, under]];
@@ -50,10 +50,11 @@
   const solid = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? mask[(y | 0) * W + (x | 0)] : 0;
   function beam(ang, now, draw) {
     const cx = Math.cos(ang), sy = Math.sin(ang), R = Math.max(420, W * .42); let was = solid(bot.x + cx * 26, bot.y + sy * 26), cross = 0, hx = 0, hy = 0;
-    for (let r = 26; r < R; r += 1.5) {
-      const x = bot.x + cx * r, y = bot.y + sy * r; if (x < 0 || y < 0 || x >= W || y >= H) break;
-      const s = solid(x, y);
+    for (let r = 26; r < R; r += 3) {                                 // long steps; at an edge, half a step back keeps the outline just as sharp
+      let x = bot.x + cx * r, y = bot.y + sy * r; if (x < 0 || y < 0 || x >= W || y >= H) break;
+      const s = mask[(y | 0) * W + (x | 0)];
       if (s !== was) {
+        const bx = x - cx * 1.5, by = y - sy * 1.5; if (solid(bx, by) === s) { x = bx; y = by; }
         was = s; cross++; hx = x; hy = y; const k = (y | 0) * W + (x | 0);
         if (!seen[k]) { seen[k] = 1; lg.fillRect(x - .8, y - .8, 1.7, 1.7); }
         if (fresh.length < 2600) fresh.push(x, y, now);
@@ -121,7 +122,7 @@
   function footage(now) {
     if (!fillAt && (route.length < 2 || now - born > 5000) && film.readyState > 2) { fillAt = now; } if (!fillAt || film.readyState < 2) return;
     const u = Math.min(1, (now - fillAt) / 1100), w = fillc.width, h = fillc.height, vw = film.videoWidth, vh = film.videoHeight, k = Math.max(w / vw, h / vh), sw = w / k, sh = h / k;
-    fg.globalCompositeOperation = "copy"; fg.drawImage(film, (vw - sw) * .42, (vh - sh) * .42, sw, sh, 0, 0, w, h); fg.globalCompositeOperation = "destination-in"; fg.drawImage(letters, 0, 0);
+    if (film.currentTime !== shot) { shot = film.currentTime; fg.globalCompositeOperation = "copy"; fg.drawImage(film, (vw - sw) * .42, (vh - sh) * .42, sw, sh, 0, 0, w, h); fg.globalCompositeOperation = "destination-in"; fg.drawImage(letters, 0, 0); }                 // only when the film has a new picture
     g.save(); g.beginPath(); g.rect(box.x0 - 10, box.y0, (w / D) * (1 - Math.pow(1 - u, 3)), h / D); g.clip(); g.globalAlpha = .92; g.drawImage(fillc, box.x0 - 10, box.y0, w / D, h / D); g.restore();
   }
   function frame(now) {
@@ -137,8 +138,8 @@
     if (v > 20) { let e = Math.atan2(dy, dx) - bot.a; e = Math.atan2(Math.sin(e), Math.cos(e)); bot.a += e * Math.min(1, dt * 7); }
     step(dt);
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); footage(now); g.drawImage(layer, 0, 0, W, H);
-    g.beginPath(); for (let i = 0; i < 170; i++) { spin += 2.399963; beam(spin, now, i % 7 === 0); } g.strokeStyle = "rgba(244,200,60,.17)"; g.lineWidth = 1; g.stroke();
-    let k = 0; g.fillStyle = YEL; for (let i = 0; i < fresh.length; i += 3) { const age = now - fresh[i + 2]; if (age > 420) continue; g.globalAlpha = 1 - age / 420; g.fillRect(fresh[i] - 1.3, fresh[i + 1] - 1.3, 2.6, 2.6); fresh[k++] = fresh[i]; fresh[k++] = fresh[i + 1]; fresh[k++] = fresh[i + 2]; } fresh.length = k; g.globalAlpha = 1;
+    g.beginPath(); for (let i = 0; i < 100; i++) { spin += 2.399963; beam(spin, now, i % 7 === 0); } g.strokeStyle = "rgba(244,200,60,.17)"; g.lineWidth = 1; g.stroke();
+    let k = 0, was = -1; g.fillStyle = YEL; for (let i = 0; i < fresh.length; i += 3) { const age = now - fresh[i + 2]; if (age > 420) continue; const a = Math.ceil((1 - age / 420) * 10) / 10; if (a !== was) g.globalAlpha = was = a; g.fillRect(fresh[i] - 1.3, fresh[i + 1] - 1.3, 2.6, 2.6); fresh[k++] = fresh[i]; fresh[k++] = fresh[i + 1]; fresh[k++] = fresh[i + 2]; } fresh.length = k; g.globalAlpha = 1;
     const td = Math.hypot(toy.x - bot.x, toy.y - bot.y); toy.lit += ((toy.found || (touched > 0 && td < (small() ? 130 : Math.max(220, W * .15))) ? 1 : 0) - toy.lit) * dt * 5;
     if (!toy.found && td < (small() ? 74 : 92) && now - touched < 6000) {
       toy.found = now; hold = now + 2200; const s = Math.max(1, Math.round((now - started) / 1000));
@@ -149,13 +150,21 @@
     const K = small() ? .74 : 1; g.save(); g.translate(bot.x, bot.y); g.scale(K, K); g.translate(-bot.x, -bot.y); for (let i = 0; i < 6; i++) leg(i, now);
     g.translate(bot.x, bot.y); g.rotate(bot.a); g.fillStyle = "#1d2222"; g.strokeStyle = GREEN; g.lineWidth = 3; g.beginPath(); g.moveTo(22, -9); g.lineTo(22, 9); g.lineTo(12, 17); g.lineTo(-16, 17); g.lineTo(-22, 9); g.lineTo(-22, -9); g.lineTo(-16, -17); g.lineTo(12, -17); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = "#e9ecea"; g.fillRect(16, -8, 5, 16); g.fillStyle = "#4a5151"; g.beginPath(); g.arc(-2, 0, 9, 0, 7); g.fill(); g.strokeStyle = YEL; g.lineWidth = 2; g.beginPath(); g.arc(-2, 0, 9, now / 90, now / 90 + 1.1); g.stroke(); g.restore(); drawToy(now);
-    requestAnimationFrame(frame);
+    tick = requestAnimationFrame(frame);
   }
   const steer = (e) => { if (touched < 0) started = performance.now(); const r = cv.getBoundingClientRect(); bot.tx = Math.max(30, Math.min(W - 30, e.clientX - r.left)); bot.ty = Math.max(40, Math.min(H - 30, e.clientY - r.top)); touched = performance.now(); };
   const host = cv.parentElement; host.addEventListener("pointermove", steer); host.addEventListener("pointerdown", steer);
   document.fonts.load("700 100px 'Source Sans Pro'").finally(() => {
     ask = hint.innerHTML; setup(); hint.style.minHeight = hint.offsetHeight + "px"; if (calm) { hint.remove(); g.setTransform(D, 0, 0, D, 0, 0); g.drawImage(layer, 0, 0, W, H); return; }
-    new IntersectionObserver(([e]) => { const go = e.isIntersecting; if (go) film.play().catch(() => {}); else film.pause(); if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } else if (!go) running = false; }, { threshold: .05 }).observe(cv);
+    // Rest while the page is moving, and once most of this slide is gone. The film also rests as soon as the next slide's film plays.
+    let near = false, moving = false, still; const next = document.querySelector("#slide-1 video");
+    const run = () => {
+      if (near && (!next || next.paused)) film.play().catch(() => {}); else film.pause();
+      const go = near && !moving; if (go && !running) { running = true; last = performance.now(); cancelAnimationFrame(tick); tick = requestAnimationFrame(frame); } else if (!go) running = false;
+    };
+    new IntersectionObserver((es) => { near = es[es.length - 1].intersectionRatio >= .38; run(); }, { threshold: .38 }).observe(cv);
+    addEventListener("scroll", () => { clearTimeout(still); still = setTimeout(() => { moving = false; run(); }, 120); if (!moving) { moving = true; running = false; } }, { passive: true });
+    if (next) for (const t of ["play", "pause"]) next.addEventListener(t, run);
     // if the browser drops the drawing surface, show the name in the menu, then draw everything again
     for (const c of [cv, layer]) { c.addEventListener("contextlost", () => document.body.classList.add("lost")); c.addEventListener("contextrestored", () => setTimeout(() => { setup(); document.body.classList.remove("lost"); }, 60)); }
     let w = innerWidth, t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w || Math.abs(cv.clientHeight - H) > 120) { w = innerWidth; setup(); } }, 200); });

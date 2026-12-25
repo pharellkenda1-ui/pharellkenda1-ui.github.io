@@ -46,14 +46,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top { position: fixed; inset: 0 0 auto; height: var(--head); padding: 0 var(--edge); display: flex; align-items: center; gap: 28px; z-index: 10; }
 .top a { text-decoration: none; padding: 8px 0; }
 .top a:hover { text-decoration: underline; text-decoration-color: var(--accent); color: #fff; }
-.top .site-name { font-weight: 700; margin-right: auto; transition: opacity .3s; }
-.deck[data-slide="0"]:not(.lost) .site-name { opacity: 0; visibility: hidden; }
+.top .site-name { font-weight: 700; margin-right: auto; transition: opacity .3s, visibility .3s; }
+.deck.intro:not(.lost) .site-name { opacity: 0; visibility: hidden; }   /* the big name is still on screen */
 
 /* ---------- Slideshow ---------- */
-.deck-page { scroll-snap-type: y mandatory; }
-.slide { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; background: var(--bg); --p: 0; }
+.slide { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--bg); }
 .slide > .in { position: relative; z-index: 2; height: 100%; padding: calc(var(--head) + 8px) var(--edge) calc(var(--foot) + 20px); }
-.bg { position: absolute; inset: 0; transform: translate3d(0, calc(var(--p) * -38%), 0); }
+.bg { position: absolute; inset: 0; }
 .bg video, .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .up { opacity: 0; transform: translateY(46px); transition: opacity .7s, transform .9s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i, 0) * 90ms); }
 .on .up, .no-js .up { opacity: 1; transform: none; }
@@ -129,9 +128,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Project pages ---------- */
 @view-transition { navigation: auto; }
-.show-page { scroll-snap-type: y proximity; }
 .page .top { position: absolute; background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,0)); }
-.theatre { position: relative; height: 100svh; min-height: 520px; padding: var(--head) var(--edge) 22px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; scroll-snap-align: start; }
+.theatre { position: relative; height: 100svh; min-height: 520px; padding: var(--head) var(--edge) 22px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
 .hero { position: absolute; inset: 0; transition: opacity .5s; }
 .hero video { width: 100%; height: 100%; object-fit: cover; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #000 20%, rgba(0,0,0,.6) 48%, rgba(0,0,0,.08) 78%); }
@@ -157,7 +155,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chapters span { display: block; min-height: 1.2em; }
 .chapters button:hover, .chapters [aria-current] { color: #fff; }
 .chapters button:hover img, .chapters [aria-current] img { opacity: 1; }
-.part { position: relative; min-height: 100svh; scroll-snap-align: start; margin-top: 14svh; }
+.part { position: relative; min-height: 100svh; margin-top: 14svh; }
 .part h2 { font-size: clamp(38px, 4.8vw, 80px); }
 .split, .how { display: grid; grid-template-columns: minmax(0, 1fr) min(54vw, 100svh); gap: 0 clamp(28px, 4.5vw, 84px); padding-left: var(--edge); align-items: center; }
 .split.flip { grid-template-columns: min(54vw, 100svh) minmax(0, 1fr); padding: 0 var(--edge) 0 0; }
@@ -213,7 +211,7 @@ th, td { text-align: left; font-weight: 400; padding: 10px 12px 10px 0; border-b
 td { white-space: nowrap; }
 .tnote { margin-top: 12px; font-size: var(--size-small); }
 thead th { color: var(--soft); font-size: var(--size-small); }
-.next { position: relative; display: flex; align-items: flex-end; height: 88svh; margin-top: clamp(80px, 12vh, 130px); scroll-snap-align: start; padding: var(--edge); overflow: hidden; text-decoration: none; }
+.next { position: relative; display: flex; align-items: flex-end; height: 88svh; margin-top: clamp(80px, 12vh, 130px); padding: var(--edge); overflow: hidden; text-decoration: none; }
 .next video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
 .next::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.3)); }
 .next:hover video { transform: scale(1.05); }
@@ -263,7 +261,6 @@ thead th { color: var(--soft); font-size: var(--size-small); }
   .bar { gap: 6px; }
   .bar a { height: 40px; font-size: 0; padding: 0; }
   .bar a::before, .bar a::after { top: 18px; }
-  .deck-page { scroll-snap-type: y proximity; }
   .start .in { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 16px; }
   .start .job { font-size: 24px; } .start .looking { margin-top: 10px; } .start .links { margin-top: 16px; }
   .hint { text-align: left; order: -1; max-width: none; font-size: var(--size-body); }
@@ -276,12 +273,12 @@ thead th { color: var(--soft); font-size: var(--size-small); }
   .next span { font-size: clamp(40px, 11vw, 84px); }
   .proj .say { margin-top: 14px; } .proj.side .say, .proj.side .res, .proj.wide .say, .proj.wide .res { max-width: 34em; font-size: var(--size-body); line-height: 1.38; }
   .proj .btn { margin-top: 16px; }
-  .controls, .contact { height: auto; min-height: 100svh; scroll-snap-stop: normal; }
+  .controls, .contact { height: auto; min-height: 100svh; }
   .controls .in { grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start; padding-bottom: 72px; }
   .controls .in > * { min-width: 0; }
   .plant svg { max-height: none; } .plant svg text { font-size: 20px; }
   .state { height: 2.9em; white-space: normal; }
-  .contact .bg { position: relative; right: auto; width: min(52vw, 32svh); margin: calc(var(--head) + 16px) 0 0 var(--edge); transform: none; }
+  .contact .bg { position: relative; right: auto; width: min(52vw, 32svh); margin: calc(var(--head) + 16px) 0 0 var(--edge); }
   .contact .in { height: auto; padding-top: 24px; padding-bottom: 72px; }
   .contact .in > * { max-width: none; }
   .theatre { padding: var(--head) 0 24px; min-height: 480px; }
@@ -290,7 +287,7 @@ thead th { color: var(--soft); font-size: var(--size-small); }
   .cover { left: var(--edge); right: var(--edge); bottom: 178px; } .cover h1, .theatre.side .cover h1 { font-size: clamp(36px, 11vw, 84px); max-width: none; } .cover p { margin-top: 10px; font-size: var(--size-body); line-height: 1.35; } .cover .btn { margin-top: 16px; }
   .chapters { overflow-x: auto; gap: 10px; padding: 0 var(--edge) 4px; scroll-snap-type: x proximity; scrollbar-width: none; } .chapters::-webkit-scrollbar { display: none; }
   .chapters li { flex: 0 0 126px; } .chapters img { height: 70px; }
-  .part { min-height: 0; margin-top: 84px; scroll-snap-align: none; }
+  .part { min-height: 0; margin-top: 84px; }
   .split, .split.flip, .how { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
   .split .txt, .how .txt { padding: 28px var(--edge) 0; } .split:not(.flip) .txt { padding-top: 0; } .split:not(.flip) .pic { margin-top: 32px; }
   .pic, .stage { height: auto; min-height: 0; aspect-ratio: 1 / 1; } .stage { order: -1; aspect-ratio: 11 / 10; }
@@ -304,7 +301,6 @@ thead th { color: var(--soft); font-size: var(--size-small); }
 /* phone held sideways: a plain scrolling page */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   :root { --head: 48px; --foot: 24px; --size-body: 16px; --size-lead: 17px; }
-  .deck-page, .show-page { scroll-snap-type: none; }
   .slide { height: auto; min-height: 100svh; } .slide > .in { min-height: 100svh; height: auto; padding-bottom: 40px; }
   .bar a { height: 24px; font-size: 0; padding: 0; } .bar a::before, .bar a::after { top: 10px; }
   .proj.wide h2, .proj.side h2, .controls h2, .contact h2, .part h2 { font-size: 34px; } .start .job { font-size: 20px; } .start .looking { margin-top: 6px; } .start .links { margin-top: 10px; } .hint { font-size: 16px; }
@@ -316,5 +312,4 @@ thead th { color: var(--soft); font-size: var(--size-small); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .up { opacity: 1; transform: none; }
-  .bg { transform: none; }
 }
