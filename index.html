@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js deck-page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Pharell Kenda, electrical engineering senior at NJIT</title>
+<meta name="description" content="Pharell Kenda is an electrical engineering senior at NJIT working in controls, automation and robotics.">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+<script src="scan.js" defer></script>
+</head>
+<body class="deck">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="site-name" href="index.html">Pharell Kenda</a><a href="resume.pdf">Resume</a><a href="mailto:pharellkenda1@gmail.com">Email</a><a href="https://www.linkedin.com/in/pharell-kenda">LinkedIn</a></header>
+<main id="main">
+<section class="slide start" id="slide-0"><canvas id="scan" aria-hidden="true"></canvas><div class="in"><div><h1 class="sr">Pharell Kenda</h1>
+<p class="job">Electrical engineering senior at NJIT.<br>Controls, automation and robotics.</p><p class="looking">I am looking for a full-time role in controls, automation or robotics from January 2027, in New Jersey or New York.</p><p class="links"><a class="btn" href="#slide-1">See my projects</a></p></div>
+<p class="hint" id="hint"><span class="mouse">Move your mouse to steer the robot.</span><span class="touch">Tap to steer the robot.</span> Find <b>the yellow toy</b>.</p></div></section>
+<section class="slide proj wide" id="slide-1">
+<div class="bg"><video data-loop muted loop playsinline preload="metadata" poster="images/hero-hexapod.jpg" src="media/hero-hexapod.mp4" aria-hidden="true" tabindex="-1"></video></div>
+<div class="in"><h2 class="up"><a href="six-legged-robot.html">Six-legged search robot</a></h2><p class="say up" style="--i:1">It walks a course on its own, climbs low boards and stops in front of the toy it was sent to find.</p><p class="res up" style="--i:2"><strong>Result:</strong> found the toy in 5 min 50 s, the fastest of three filmed runs, and stopped 0.59 m away.</p>
+<a class="btn up" style="--i:3" href="six-legged-robot.html"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the video</a></div></section>
+<section class="slide proj side" id="slide-2">
+<div class="bg"><video data-loop muted loop playsinline preload="metadata" poster="images/hero-arm.jpg" src="media/hero-arm.mp4" aria-hidden="true" tabindex="-1"></video></div>
+<div class="in"><h2 class="up"><a href="robot-arm.html">Voice-controlled robot arm</a></h2><p class="say up" style="--i:1">Designed for blind and low-vision people. Ask for your keys or wallet and it brings them, then puts them back. In the demo, colored blocks stand in for the real things.</p><p class="res up" style="--i:2"><strong>Result:</strong> 3rd place at the IEEE NJIT × Viam hackathon.</p>
+<a class="btn up" style="--i:3" href="robot-arm.html"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the video</a></div></section>
+<section class="slide controls" id="slide-3"><div class="in"><div><h2 class="up">Water plant controls</h2><p class="job-line up" style="--i:1">Control Systems Engineering Intern<br><span class="soft">Brock Solutions, Newark, NJ<br>Summers 2025 and 2026</span></p><div class="up" style="--i:2"><ul><li>Programmed Schneider SCADAPack PLCs for pumps, valves and tanks at 20+ water treatment sites.</li><li>Built operator screens in EasyBuilder Pro and tested the logic in Ignition SCADA simulations.</li><li>Troubleshot Modbus and DNP3 faults, updated AutoCAD panel drawings and prepared factory acceptance tests.</li></ul></div><p class="other up" style="--i:3">Mathematics Teaching Assistant, Essex County College, 2022 to 2024. Tutored 100+ students in algebra.</p></div><div class="plant up" style="--i:2"><svg viewBox="0 0 620 400" role="img" aria-label="A water tank filled by a pump, with the control logic below it">
+<path class="pipe" d="M0 176H70M122 176H160V60H230"/><path class="flow" data-x="in" d="M0 176H70M122 176H160V60H228V90"/>
+<path class="pipe" d="M420 216H620"/><path class="flow" data-x="out" d="M420 216H620"/>
+<path data-x="water" fill="#2f7ea8"/><path d="M200 22V238H420V22" fill="none" stroke="#fff" stroke-width="4"/>
+<path d="M404 66H420M404 176H420" stroke="#fff" stroke-width="3"/><text x="430" y="72">High 85%</text><text x="430" y="182">Low 30%</text><text x="310" y="150" text-anchor="middle" style="font-size:44px" data-x="pct">46%</text>
+<circle data-x="pumpring" cx="96" cy="176" r="28" fill="#000" stroke="#6d7375" stroke-width="5"/><g data-x="rotor" stroke="#fff" stroke-width="4"><path d="M96 158V194M78 176H114"/></g><text x="96" y="228" text-anchor="middle">Pump</text>
+<path data-x="vfill" d="M500 200L540 232V200L500 232Z" stroke="#fff" stroke-width="3"/><text x="520" y="258" text-anchor="middle">Outlet valve</text>
+<path class="wire" d="M12 276V396M608 276V396"/>
+<path class="wire" data-x="cLow" d="M12 312H92M92 296V328M112 296V328M112 312H200"/><path class="wire" data-x="cSeal" d="M40 312V372H92M92 356V388M112 356V388M112 372H200V312"/>
+<path class="wire" data-x="wA" d="M200 312H252M252 296V328"/><path class="wire" data-x="cHigh" d="M250 330L276 294M272 296V328"/><path class="wire" data-x="wB" d="M272 312H372M372 296V328"/>
+<path class="wire" data-x="cStop" d="M370 330L396 294M392 296V328"/><path class="wire" data-x="wC" d="M392 312H494M542 312H608"/><circle data-x="coil" cx="518" cy="312" r="24" fill="none" stroke="#6d7375" stroke-width="4"/>
+<text x="102" y="288" text-anchor="middle">Low</text><text x="126" y="394">Pump</text><text x="262" y="288" text-anchor="middle">High</text><text x="382" y="288" text-anchor="middle">Stop</text><text x="518" y="360" text-anchor="middle">Pump</text><rect class="hit" data-x="hitvalve" x="486" y="184" width="68" height="84"/><rect class="hit" data-x="hitstop" x="350" y="268" width="64" height="70"/></svg>
+<div class="row"><button type="button" data-x="valve">Close the outlet valve</button><button type="button" data-x="stop" aria-pressed="false">Press stop</button></div><p class="state" data-x="state"></p>
+<p class="note">Try it: a small example of pump control in ladder logic. Not a client system.</p></div></div></section>
+<section class="slide contact" id="slide-4"><div class="bg"><img src="images/portrait.jpg" alt="Pharell Kenda, smiling, in a white collared shirt." loading="lazy"></div><div class="in"><h2 class="up">Let’s talk</h2><p class="bio up">I spent two summers at Brock Solutions, programming PLCs and operator screens for more than 20 water treatment sites. At NJIT I led a six-legged robot project, and at a one-day hackathon my team built a voice-controlled robot arm.</p><p class="email up" style="--i:1"><a href="mailto:pharellkenda1@gmail.com">pharellkenda1@gmail.com</a></p>
+<p class="links up" style="--i:2"><a class="btn" href="resume.pdf">Resume (PDF)</a><a href="https://www.linkedin.com/in/pharell-kenda">LinkedIn</a></p><dl class="up" style="--i:3"><div><dt>Education</dt><dd><b>B.S. Electrical Engineering</b> NJIT, expected December 2026. GPA 3.7<br><b>A.S. Engineering</b> Essex County College, 2022 to 2024. GPA 4.0</dd></div><div><dt>Controls</dt><dd>PLC programming (ladder, function block, Structured Text), HMI and SCADA</dd></div><div><dt>Software</dt><dd>Python, C++, ROS, OpenCV, MATLAB/Simulink, AutoCAD</dd></div><div><dt>Hardware</dt><dd>ESP32, Arduino</dd></div><div><dt>Languages</dt><dd>English and French</dd></div></dl></div></section>
+</main><nav class="bar" aria-label="Slides"><a href="#slide-0">Start</a><a href="#slide-1">Six-legged search robot</a><a href="#slide-2">Voice-controlled robot arm</a><a href="#slide-3">Controls</a><a href="#slide-4">Contact</a></nav>
+</body>
+</html>
